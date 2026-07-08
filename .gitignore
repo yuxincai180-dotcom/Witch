@@ -1,3 +1,4 @@
 node_modules/
+.netlify/
 assets/witch-fold.mp4
 启动页面.bat

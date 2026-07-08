@@ -247,8 +247,14 @@ h1 .accent {
   h1 { font-size: clamp(41px, 11vw, 62px); max-width: 95%; }
   h1 span { white-space: normal; }
   .bottom-row { grid-template-columns: minmax(170px, 48%) 1fr; margin-top: auto; }
-  .visual { position: absolute; inset: 70px 0 0 38%; opacity: .32; }
-  #foldVideo { width: 74vh; height: 74vh; right: -48%; top: 50%; }
+  .visual { position: absolute; inset: 70px 0 0 34%; opacity: .56; }
+  #foldVideo {
+    width: 70vh;
+    height: 70vh;
+    right: -34%;
+    top: 50%;
+    mix-blend-mode: normal;
+  }
   .visual-label { display: none; }
   .intro p { font-size: 12px; }
 }
