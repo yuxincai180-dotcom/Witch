@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Witch — Creative Direction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=14">
+</head>
+<body>
+  <main class="hero">
+    <header class="nav" aria-label="主导航">
+      <a class="brand" href="#" aria-label="Witch 首页">Witch<span class="brand-mark">◆</span></a>
+      <nav class="nav-links">
+        <a class="active" href="#">首页</a>
+        <a href="#work">作品</a>
+        <a href="#about">关于</a>
+        <a href="#contact">联系</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="button button-outline" href="#work">查看作品</a>
+        <a class="button button-dark" href="mailto:hello@witch.design">打个招呼</a>
+      </div>
+    </header>
+
+    <section class="content">
+      <div class="copy">
+        <p class="eyebrow"><span>◆</span> <em>Design</em> &amp; Creative Direction</p>
+        <h1>
+          <span>Crafting digital</span>
+          <span>experiences, one</span>
+          <span class="accent">fold at a time.</span>
+        </h1>
+
+        <div class="bottom-row">
+          <div class="camera-module">
+            <div class="camera-frame">
+              <video id="camera" autoplay playsinline muted></video>
+              <canvas id="handsCanvas"></canvas>
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                <span class="camera-icon">◉</span>
+                <span>启用手势</span>
+              </div>
+            </div>
+            <div class="camera-controls is-off" id="cameraControls" aria-label="摄像头控制">
+              <button class="camera-trigger" id="cameraTrigger" type="button" onclick="window.startCameraApp ? window.startCameraApp() : window.ensureCamera(this)">开启</button>
+              <button class="camera-trigger" id="cameraStop" type="button" onclick="window.stopCameraApp ? window.stopCameraApp() : window.stopCamera()" disabled>关闭</button>
+            </div>
+            <span class="gesture-state" id="gestureState">等待连接</span>
+          </div>
+
+          <div class="intro">
+            <p>AI Coach 的体验设计与创意表达，让技术更有温度，让每一次互动自然发生。</p>
+            <a class="view-work" href="#work">View Work <span>↗</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual" aria-label="手势控制的折纸女巫动画">
+        <div class="visual-label"><span>01</span><span>Interactive fold</span></div>
+        <video id="foldVideo" src="assets/witch-fold-interactive.mp4" playsinline muted preload="auto"></video>
+      </div>
+    </section>
+  </main>
+  <script>
+    window.ensureCamera = async function (button) {
+      const state = document.querySelector("#gestureState");
+      const camera = document.querySelector("#camera");
+      const placeholder = document.querySelector("#cameraPlaceholder");
+
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        state.textContent = "请用 Chrome 或 Edge 打开本地地址";
+        return null;
+      }
+
+      if (window.__cameraStream) return window.__cameraStream;
+      button.disabled = true;
+      state.textContent = "请在浏览器中允许摄像头";
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30, max: 30 } },
+          audio: false
+        });
+        window.__cameraStream = stream;
+        camera.srcObject = stream;
+        await camera.play();
+        placeholder.classList.add("hidden");
+        button.classList.add("active");
+        document.querySelector("#cameraControls").classList.replace("is-off", "is-on");
+        document.querySelector("#cameraStop").disabled = false;
+        state.textContent = "正在加载手势识别";
+        if (window.startCameraApp && !window.__gestureStarting) {
+          setTimeout(() => window.startCameraApp(), 0);
+        }
+        return stream;
+      } catch (error) {
+        button.disabled = false;
+        state.textContent = error.name === "NotAllowedError" ? "摄像头权限已被拒绝" : "摄像头连接失败";
+        return null;
+      }
+    };
+
+    window.stopCamera = function () {
+      window.__cameraStream?.getTracks().forEach(track => track.stop());
+      window.__cameraStream = null;
+      const camera = document.querySelector("#camera");
+      camera.srcObject = null;
+      document.querySelector("#handsCanvas").getContext("2d").clearRect(0, 0, 9999, 9999);
+      document.querySelector("#cameraPlaceholder").classList.remove("hidden");
+      const openButton = document.querySelector("#cameraTrigger");
+      openButton.disabled = false;
+      openButton.classList.remove("active");
+      document.querySelector("#cameraControls").classList.replace("is-on", "is-off");
+      document.querySelector("#cameraStop").disabled = true;
+      document.querySelector("#gestureState").textContent = "摄像头已关闭";
+    };
+
+    if (location.protocol === "file:") {
+      const sourceVideo = document.querySelector("#foldVideo");
+      sourceVideo.style.visibility = "visible";
+      sourceVideo.currentTime = 0.05;
+    }
+  </script>
+  <script type="module" src="app.js?v=15"></script>
+</body>
+</html>
